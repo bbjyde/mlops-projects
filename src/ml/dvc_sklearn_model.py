@@ -7,11 +7,11 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
 
 # Fetch dataset version from DVC
-dataset_path = "src/ml/data"
+# dataset_path = "src/ml/data"
 # dvc.get_url(dataset_path)
 
 # Log dataset version in MLflow
-mlflow.log_artifact(dataset_path, artifact_path="datasets")
+# mlflow.log_artifact(dataset_path, artifact_path="datasets")
 
 # Load dataset
 data = load_iris()
@@ -29,7 +29,7 @@ tags = {"team": "team-mlops",
         "dataset": "sklearn-iris", 
         "model": "random-forest"}
 exp_name = "ml_sklearn_rf"
-# exp_id = mlflow.create_experiment(exp_name)
+exp_id = mlflow.create_experiment(exp_name)
 mlflow.set_experiment(experiment_name=exp_name)
 
 # Log results in MLflow
