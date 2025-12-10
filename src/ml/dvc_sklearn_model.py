@@ -1,4 +1,4 @@
-import dvc.api as dvc
+# import dvc.api as dvc
 import mlflow 
 import mlflow.sklearn as mlflow_sklearn
 from sklearn.ensemble import RandomForestClassifier
@@ -7,8 +7,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
 
 # Fetch dataset version from DVC
-dataset_path = "./dv-test/data"
-dvc.get_url(dataset_path)
+dataset_path = "src/ml/data"
+# dvc.get_url(dataset_path)
 
 # Log dataset version in MLflow
 mlflow.log_artifact(dataset_path, artifact_path="datasets")
@@ -28,7 +28,7 @@ accuracy = accuracy_score(y_test, y_pred)
 tags = {"team": "team-mlops",
         "dataset": "sklearn-iris", 
         "model": "random-forest"}
-exp_name = "dvc_sklearn_rf"
+exp_name = "ml_sklearn_rf"
 # exp_id = mlflow.create_experiment(exp_name)
 mlflow.set_experiment(experiment_name=exp_name)
 
