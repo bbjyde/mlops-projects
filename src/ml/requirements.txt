@@ -1,4 +1,4 @@
 mlflow>=1.0
-scip
+scipy
 scikit-learn
-dv
+dvc
