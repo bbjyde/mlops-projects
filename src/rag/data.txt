@@ -1,0 +1,54 @@
+# MLOps Handbook (sample knowledge base)
+
+This document is a small, self-contained knowledge base used to demonstrate a
+Retrieval-Augmented Generation (RAG) pipeline. Replace it with your own documents.
+
+## What is MLOps?
+MLOps is a set of practices that combines machine learning, DevOps and data
+engineering to deploy and maintain machine learning models in production
+reliably and efficiently. It covers the full lifecycle: data collection, data
+versioning, experimentation, training, evaluation, packaging, deployment,
+monitoring and retraining.
+
+## Experiment tracking
+Experiment tracking records the parameters, metrics, code versions and
+artifacts of every training run so results can be compared and reproduced.
+MLflow Tracking provides an API and a UI for logging runs. A run belongs to an
+experiment, and each run can log parameters (for example learning rate),
+metrics (for example accuracy, precision, recall and F1 score) and artifacts
+(for example model files, plots or datasets).
+
+## Model registry
+A model registry is a central store for managing model versions. In MLflow, a
+registered model has versions, and each version can carry aliases or stages
+such as Staging or Production. Teams promote a version after validation and
+can roll back by pointing the alias at a previous version.
+
+## Data versioning
+DVC (Data Version Control) tracks large data files and models alongside Git.
+Git stores small metadata files that point to the data, while the data itself
+lives in remote storage such as an object store. This keeps experiments
+reproducible: checking out a commit restores the exact data used.
+
+## Continuous integration and delivery for ML
+CI/CD for machine learning runs automated checks whenever code or data
+changes: unit tests, data validation, training a candidate model, evaluating it
+against the current production model, and registering it if it performs better.
+GitHub Actions workflows can run these steps on every pull request or merge.
+
+## Model serving
+A trained model can be served behind a REST endpoint. MLflow can serve a
+registered model with `mlflow models serve`, exposing an `/invocations`
+endpoint that accepts JSON input and returns predictions.
+
+## Monitoring
+After deployment, models must be monitored for data drift, concept drift,
+latency and error rates. When performance degrades, the pipeline should trigger
+retraining with fresh data.
+
+## Retrieval-Augmented Generation (RAG)
+RAG combines a retriever with a large language model. Documents are split into
+chunks, embedded into vectors and stored in a vector store such as FAISS. At
+query time the most relevant chunks are retrieved and passed to the language
+model as context, which grounds the answer in the source documents and reduces
+hallucination.
