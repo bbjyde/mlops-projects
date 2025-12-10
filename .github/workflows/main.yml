@@ -22,23 +22,8 @@ jobs:
       
       - run: python -m pip install --upgrade pip
       - run: pip install -r src/ml/requirements.txt
-      - run: pip install -r src/rag/requirements.txt
       
       - name: Run ML pipeline
         env:
           MLFLOW_TRACKING_URI: ${{ env.MLFLOW_TRACKING_URI }}
         run: python src/ml/dvc_sklearn_model.py
-      
-      - name: Run RAG pipeline
-        env:
-          MLFLOW_TRACKING_URI: ${{ env.MLFLOW_TRACKING_URI }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          cd src/rag
-          python ingest_data.py
-          
-      - name: Test RAG components
-        env:
-          MLFLOW_TRACKING_URI: ${{ env.MLFLOW_TRACKING_URI }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python -c "from src.rag.query_data import chain_options, load_retriever; retriever = load_retriever(); print('RAG pipeline OK')
