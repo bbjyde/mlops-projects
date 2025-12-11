@@ -23,13 +23,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       
+      - name: Free up disk space
+        run: |
+          df -h
+          # Remove unnecessary packages and tools (safe to remove)
+          sudo rm -rf /usr/share/dotnet || true
+          sudo rm -rf /usr/local/lib/android || true
+          sudo rm -rf /opt/ghc || true
+          sudo rm -rf /opt/hostedtoolcache/CodeQL || true
+          # Clean Docker if present
+          docker system prune -af --volumes 2>/dev/null || true
+          df -h
+      
       - uses: actions/setup-python@v4
         with:
           python-version: "3.9"
           cache: 'pip'
       
       - run: python -m pip install --upgrade pip
-      - run: pip install -r src/rag/requirements.txt
+      - run: pip install --no-cache-dir -r src/rag/requirements.txt
+      - name: Clean up pip cache
+        run: |
+          pip cache purge || true
+          rm -rf ~/.cache/pip || true
       
       - name: Run RAG pipeline
         env:
@@ -43,4 +59,16 @@ jobs:
         env:
           MLFLOW_TRACKING_URI: ${{ env.MLFLOW_TRACKING_URI }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python -c "from src.rag.query_data import chain_options, load_retriever; retriever = load_retriever(); print('RAG pipeline OK')""
+        run: python -c "from src.rag.query_data import chain_options, load_retriever; retriever = load_retriever(); print('RAG pipeline OK')"
+      
+      - name: Clean up disk space
+        if: always()
+        run: |
+          # Remove MLflow artifacts if not needed
+          rm -rf mlruns/*/artifacts/* || true
+          # Remove large model caches if possible
+          find ~/.cache -type d -name "*transformers*" -exec rm -rf {} + 2>/dev/null || true
+          find ~/.cache -type d -name "*huggingface*" -exec rm -rf {} + 2>/dev/null || true
+          # Clean up any temporary files
+          rm -rf /tmp/* || true
+          df -h

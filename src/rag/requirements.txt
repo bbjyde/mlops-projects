@@ -1,12 +1,12 @@
-langchain
-langchain-community
-langchain-huggingface
-langchain-anthropic
-langchain-text-splitters
-langchain-core
-sentence-transformers
-faiss-cpu
-unstructured
-rich
-mlflow
-
+# Core LangChain packages
+langchain                    # ConversationalRetrievalChain, ConversationBufferMemory
+langchain-core               # PromptTemplate, BaseCallbackHandler (explicit import)
+langchain-community          # UnstructuredFileLoader, FAISS, MlflowCallbackHandler
+langchain-text-splitters     # RecursiveCharacterTextSplitter (explicit import)
+langchain-anthropic          # ChatAnthropic
+langchain-huggingface        # HuggingFaceEmbeddings
+sentence-transformers        # Required by HuggingFaceEmbeddings
+faiss-cpu                    # Required by FAISS vectorstore
+unstructured                 # Required by UnstructuredFileLoader
+rich                         # Console and Prompt for CLI
+mlflow                       # Experiment tracking and logging
