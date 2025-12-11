@@ -1,10 +1,20 @@
 # import dvc.api as dvc
+import warnings
+# Suppress urllib3/OpenSSL compatibility warning (fixed by pinning urllib3<2.0)
+warnings.filterwarnings("ignore", message=".*urllib3.*OpenSSL.*", category=UserWarning)
+warnings.filterwarnings("ignore", message=".*NotOpenSSLWarning.*")
+
 import mlflow 
-import mlflow.sklearn as mlflow_sklearn
+import mlflow.sklearn
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
+import os
+
+# Set MLflow tracking URI if not set (for local development)
+if not os.getenv("MLFLOW_TRACKING_URI"):
+    os.environ["MLFLOW_TRACKING_URI"] = "file:./mlruns"
 
 # Fetch dataset version from DVC
 # dataset_path = "src/ml/data"
@@ -29,14 +39,26 @@ tags = {"team": "team-mlops",
         "dataset": "sklearn-iris", 
         "model": "random-forest"}
 exp_name = "ml_sklearn_rf"
-exp_id = mlflow.create_experiment(exp_name)
+
+# Create or get experiment (handle if it already exists)
+try:
+    exp_id = mlflow.create_experiment(exp_name)
+except Exception:
+    # Experiment already exists, get its ID
+    experiment = mlflow.get_experiment_by_name(exp_name)
+    if experiment:
+        exp_id = experiment.experiment_id
+    else:
+        raise
+
 mlflow.set_experiment(experiment_name=exp_name)
 
 # Log results in MLflow
-with mlflow.start_run(nested=True):
+with mlflow.start_run():
     mlflow.set_tags(tags)
     mlflow.log_param("n_estimators", 100)
     mlflow.log_metric("accuracy", accuracy)
-    mlflow_sklearn.log_model(model, "random_forest_model")
+    # Use the new 'name' parameter instead of deprecated 'artifact_path'
+    mlflow.sklearn.log_model(sk_model=model, name="random_forest_model")
 
     print(f"Model logged with accuracy: {accuracy}")
