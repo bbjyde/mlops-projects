@@ -1,0 +1,39 @@
+name: Autolog Test
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/autolog/**'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'src/autolog/**'
+  workflow_dispatch:
+
+env:
+  MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI || 'file:./mlruns' }}
+
+jobs:
+  test-autolog:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - uses: actions/setup-python@v4
+        with:
+          python-version: "3.9"
+          cache: 'pip'
+      
+      - run: python -m pip install --upgrade pip
+      - run: pip install -r src/autolog/requirements.txt
+      
+      - name: Run LangChain autolog test
+        env:
+          MLFLOW_TRACKING_URI: ${{ env.MLFLOW_TRACKING_URI }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python src/autolog/langchain_test.py
+

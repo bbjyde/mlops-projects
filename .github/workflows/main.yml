@@ -4,6 +4,14 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'src/ml/**'
+  pull_request:
+    branches:
+      - '**'
+    paths:
+      - 'src/ml/**'
+  workflow_dispatch:
 
 env:
   MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
