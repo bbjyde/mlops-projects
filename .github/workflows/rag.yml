@@ -35,6 +35,9 @@ jobs:
           docker system prune -af --volumes 2>/dev/null || true
           df -h
       
+      - name: Setup pip cache directory
+        run: mkdir -p ~/.cache/pip
+      
       - uses: actions/setup-python@v4
         with:
           python-version: "3.9"
@@ -44,8 +47,10 @@ jobs:
       - run: pip install --no-cache-dir -r src/rag/requirements.txt
       - name: Clean up pip cache
         run: |
-          pip cache purge || true
-          rm -rf ~/.cache/pip || true
+          # Create cache directory if it doesn't exist to avoid warnings
+          mkdir -p ~/.cache/pip || true
+          pip cache purge 2>/dev/null || true
+          rm -rf ~/.cache/pip/* 2>/dev/null || true
       
       - name: Run RAG pipeline
         env:
