@@ -35,7 +35,7 @@ model.fit(X_train, y_train)
 y_pred = model.predict(X_test)
 accuracy = accuracy_score(y_test, y_pred)
 pecision = precision_score(y_test, y_pred, average='weighted')
-# f1 = f1_score(y_test, y_pred, average='weighted')
+f1 = f1_score(y_test, y_pred, average='weighted')
 
 tags = {"team": "team-mlops",
         "dataset": "sklearn-iris", 
@@ -62,8 +62,8 @@ with mlflow.start_run():
     mlflow.log_param("n_estimators", 100)
     mlflow.log_metric("accuracy", accuracy)
     mlflow.log_metric("precision", pecision)
-#     mlflow.log_metric("f1_score", f1)
-    # Use the new 'name' parameter instead of deprecated 'artifact_path'
+    mlflow.log_metric("f1_score", f1)
+#     Use the new 'name' parameter instead of deprecated 'artifact_path'
     mlflow.sklearn.log_model(sk_model=model, name="random_forest_model")
 
     print(f"Model logged with accuracy: {accuracy}")
