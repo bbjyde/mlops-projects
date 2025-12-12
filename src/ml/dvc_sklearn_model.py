@@ -49,6 +49,7 @@ except Exception:
     if experiment:
         exp_id = experiment.experiment_id
     else:
+        print("Error creating or retrieving experiment.")
         raise
 
 mlflow.set_experiment(experiment_name=exp_name)
