@@ -1,12 +1,24 @@
 # Core LangChain packages
-langchain                    # ConversationalRetrievalChain, ConversationBufferMemory
-langchain-core               # PromptTemplate, BaseCallbackHandler (explicit import)
-langchain-community          # UnstructuredFileLoader, FAISS, MlflowCallbackHandler
-langchain-text-splitters     # RecursiveCharacterTextSplitter (explicit import)
-langchain-anthropic          # ChatAnthropic
-langchain-huggingface        # HuggingFaceEmbeddings
-sentence-transformers        # Required by HuggingFaceEmbeddings
-faiss-cpu                    # Required by FAISS vectorstore
-unstructured                 # Required by UnstructuredFileLoader
-rich                         # Console and Prompt for CLI
-mlflow                       # Experiment tracking and logging
+langchain>=0.1.0                    # ConversationalRetrievalChain, ConversationBufferMemory
+langchain-core>=0.1.0               # PromptTemplate, BaseCallbackHandler
+langchain-community>=0.0.20        # UnstructuredFileLoader, FAISS, MlflowCallbackHandler
+langchain-text-splitters>=0.0.1     # RecursiveCharacterTextSplitter
+langchain-anthropic>=0.1.0          # ChatAnthropic
+langchain-huggingface>=0.0.1        # HuggingFaceEmbeddings
+
+# Vector Store and Embeddings
+faiss-cpu>=1.7.4                    # Required by FAISS vectorstore
+sentence-transformers>=2.2.0        # Required by HuggingFaceEmbeddings
+
+# Document Processing
+unstructured>=0.10.0                 # Required by UnstructuredFileLoader
+
+# MLflow Integration
+mlflow>=2.0.0                       # Experiment tracking, logging, and model registry
+
+# CLI and UI
+rich>=13.0.0                        # Console and Prompt for CLI
+
+# Core Dependencies (usually installed automatically, but listed for completeness)
+# numpy>=1.24.0                     # Required by faiss-cpu and sentence-transformers
+# torch>=2.0.0                      # Required by sentence-transformers (optional, can use CPU-only)

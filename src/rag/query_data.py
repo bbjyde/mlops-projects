@@ -142,7 +142,12 @@ def setup_mlflow_tracing(experiment_name=None, run_id=None, tags=None):
         return None
 
 
-def load_retriever():
+def load_vectorstore():
+    """Load the vectorstore from disk.
+    
+    Returns:
+        The FAISS vectorstore object
+    """
     script_dir = Path(__file__).parent
     vectorstore_path = script_dir / "docs-vectorstore.pkl"
     
@@ -154,6 +159,16 @@ def load_retriever():
     
     with open(vectorstore_path, "rb") as f:
         vectorstore = pickle.load(f)
+    return vectorstore
+
+
+def load_retriever():
+    """Load the retriever from the vectorstore.
+    
+    Returns:
+        A retriever object
+    """
+    vectorstore = load_vectorstore()
     retriever = vectorstore.as_retriever()
     return retriever
 
@@ -244,9 +259,135 @@ def get_qa_with_sources_chain(tracer=None):
     return model_func
 
 
+def get_basic_qa_chain_no_memory(tracer=None):
+    """Create a basic QA chain without memory for MLflow logging."""
+    llm = ChatAnthropic(model="claude-sonnet-4-20250514", temperature=0)
+    retriever = load_retriever()
+    callbacks = [tracer] if tracer else []
+    # Create chain without memory - memory can be added at runtime
+    model = ConversationalRetrievalChain.from_llm(
+        llm=llm,
+        retriever=retriever,
+        callbacks=callbacks)
+    return model
+
+
+def get_custom_prompt_qa_chain_no_memory(tracer=None):
+    """Create a custom prompt QA chain without memory for MLflow logging."""
+    llm = ChatAnthropic(model="claude-sonnet-4-20250514", temperature=0)
+    retriever = load_retriever()
+    callbacks = [tracer] if tracer else []
+    model = ConversationalRetrievalChain.from_llm(
+        llm=llm,
+        retriever=retriever,
+        combine_docs_chain_kwargs={"prompt": QA_PROMPT},
+        callbacks=callbacks)
+    return model
+
+
+def get_condense_prompt_qa_chain_no_memory(tracer=None):
+    """Create a condense prompt QA chain without memory for MLflow logging."""
+    llm = ChatAnthropic(model="claude-sonnet-4-20250514", temperature=0)
+    retriever = load_retriever()
+    callbacks = [tracer] if tracer else []
+    model = ConversationalRetrievalChain.from_llm(
+        llm=llm,
+        retriever=retriever,
+        condense_question_prompt=CONDENSE_QUESTION_PROMPT,
+        combine_docs_chain_kwargs={"prompt": QA_PROMPT},
+        callbacks=callbacks)
+    return model
+
+
+def get_qa_with_sources_chain_no_memory(tracer=None):
+    """Create a QA chain with sources without memory for MLflow logging."""
+    llm = ChatAnthropic(model="claude-sonnet-4-20250514", temperature=0)
+    retriever = load_retriever()
+    callbacks = [tracer] if tracer else []
+    model = ConversationalRetrievalChain.from_llm(
+        llm=llm,
+        retriever=retriever,
+        return_source_documents=True,
+        callbacks=callbacks)
+    return model
+
+
+def create_chain_loader(chain_type, vectorstore_path=None):
+    """Create a loader function for MLflow that reconstructs the chain from vectorstore.
+    
+    Args:
+        chain_type: Type of chain to create ("basic", "custom_prompt", "condense_prompt", "with_sources")
+        vectorstore_path: Path to the vectorstore file (defaults to docs-vectorstore.pkl in script dir)
+    
+    Returns:
+        A function that loads and returns the chain
+    """
+    def loader_fn():
+        """Loader function for MLflow model reconstruction."""
+        import pickle
+        from pathlib import Path
+        from langchain_anthropic import ChatAnthropic
+        
+        # Determine vectorstore path
+        if vectorstore_path is None:
+            # Default to script directory
+            script_dir = Path(__file__).parent
+            vs_path = script_dir / "docs-vectorstore.pkl"
+        else:
+            vs_path = Path(vectorstore_path)
+        
+        # Load vectorstore
+        if not vs_path.exists():
+            raise FileNotFoundError(f"Vectorstore not found at {vs_path}")
+        
+        with open(vs_path, "rb") as f:
+            vectorstore = pickle.load(f)
+        
+        retriever = vectorstore.as_retriever()
+        llm = ChatAnthropic(model="claude-sonnet-4-20250514", temperature=0)
+        
+        # Create chain based on type
+        if chain_type == "basic":
+            return ConversationalRetrievalChain.from_llm(
+                llm=llm,
+                retriever=retriever
+            )
+        elif chain_type == "custom_prompt":
+            return ConversationalRetrievalChain.from_llm(
+                llm=llm,
+                retriever=retriever,
+                combine_docs_chain_kwargs={"prompt": QA_PROMPT}
+            )
+        elif chain_type == "condense_prompt":
+            return ConversationalRetrievalChain.from_llm(
+                llm=llm,
+                retriever=retriever,
+                condense_question_prompt=CONDENSE_QUESTION_PROMPT,
+                combine_docs_chain_kwargs={"prompt": QA_PROMPT}
+            )
+        elif chain_type == "with_sources":
+            return ConversationalRetrievalChain.from_llm(
+                llm=llm,
+                retriever=retriever,
+                return_source_documents=True
+            )
+        else:
+            raise ValueError(f"Unknown chain type: {chain_type}")
+    
+    return loader_fn
+
+
 chain_options = {
     "basic": get_basic_qa_chain,
     "with_sources": get_qa_with_sources_chain,
     "custom_prompt": get_custom_prompt_qa_chain,
     "condense_prompt": get_condense_prompt_qa_chain
+}
+
+# Chain options without memory for MLflow logging
+chain_options_no_memory = {
+    "basic": get_basic_qa_chain_no_memory,
+    "with_sources": get_qa_with_sources_chain_no_memory,
+    "custom_prompt": get_custom_prompt_qa_chain_no_memory,
+    "condense_prompt": get_condense_prompt_qa_chain_no_memory
 }
