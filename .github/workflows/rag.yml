@@ -66,6 +66,12 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python -c "from src.rag.query_data import chain_options, load_retriever; retriever = load_retriever(); print('RAG pipeline OK')"
       
+      - name: Run RAG tracking pipeline
+        env:
+          MLFLOW_TRACKING_URI: ${{ env.MLFLOW_TRACKING_URI }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python src/rag/track_run.py
+
       - name: Clean up disk space
         if: always()
         run: |
