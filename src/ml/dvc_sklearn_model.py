@@ -9,7 +9,7 @@ import mlflow.sklearn
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score
+from sklearn.metrics import accuracy_score, precision_score, f1_score
 import os
 
 # Set MLflow tracking URI if not set (for local development)
@@ -34,6 +34,8 @@ model.fit(X_train, y_train)
 # Evaluate model
 y_pred = model.predict(X_test)
 accuracy = accuracy_score(y_test, y_pred)
+pecision = precision_score(y_test, y_pred, average='weighted')
+# f1 = f1_score(y_test, y_pred, average='weighted')
 
 tags = {"team": "team-mlops",
         "dataset": "sklearn-iris", 
@@ -59,6 +61,8 @@ with mlflow.start_run():
     mlflow.set_tags(tags)
     mlflow.log_param("n_estimators", 100)
     mlflow.log_metric("accuracy", accuracy)
+    mlflow.log_metric("precision", pecision)
+#     mlflow.log_metric("f1_score", f1)
     # Use the new 'name' parameter instead of deprecated 'artifact_path'
     mlflow.sklearn.log_model(sk_model=model, name="random_forest_model")
 
