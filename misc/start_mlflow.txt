@@ -1,0 +1,92 @@
+# start_mlflow.sh
+# Exit on any error
+set -e
+export MLFLOW_HOME=/opt/mlflow-home
+
+echo "Starting all Mlflow components..."
+
+# Start components in the background and store their PIDs
+mlflow server --port 8443 --backend-store-uri sqlite:///mlflow.db --artifacts-destination s3://<your-artifact-bucket> &  
+PIDS[0]=$!
+
+# Function to clean up and kill all background processes
+cleanup() {
+    echo "Shutting down all Mlflow components..."
+    for PID in ${PIDS[*]}; do
+        kill $PID 2>/dev/null
+    done
+}
+
+# Set a trap to run the cleanup function on script exit (e.g., Ctrl+C)
+trap cleanup EXIT
+
+# Wait for any background process to exit
+wait -n
+
+# Check the exit code of the process that finished
+EXIT_CODE=$?
+if [ $EXIT_CODE -ne 0 ]; then
+    echo "A component failed with exit code $EXIT_CODE. Stopping all other components."
+    # The 'trap' will handle the cleanup automatically
+    exit $EXIT_CODE
+else
+    echo "A component finished successfully. Shutting down."
+fi
+
+echo "All Mlflow components have been stopped."
+
+----
+
+[Unit]
+Description = Apache Mlflow Webserver Daemon
+After = network.target
+
+[Service]
+PIDFile = /opt/mlflow-home/mlflow/mlflow.PIDFile
+WorkingDirectory = /opt/mlflow-home/mlflow
+ExecStart = bash /opt/mlflow-home/start_mlflow.sh
+ExecStop = /bin/kill -s TERM $MAINPID
+
+[Install]
+WantedBy=multi-user.target
+
+---
+# start_mlflow.sh
+# Exit on any error
+set -e
+export MLFLOW_HOME=/opt/mlflow-home
+
+echo "Starting all Mlflow components..."
+
+# Start components in the background and store their PIDs
+mlflow server --host 0.0.0.0 --port 5000 -backend-store-uri sqlite:///mlflow.db --artifacts-destination s3://<your-artifact-bucket> &
+PIDS[0]=$!
+
+# Function to clean up and kill all background processes
+cleanup() {
+    echo "Shutting down all Mlflow components..."
+    for PID in ${PIDS[*]}; do
+        kill $PID 2>/dev/null
+    done
+}
+
+# Set a trap to run the cleanup function on script exit (e.g., Ctrl+C)
+trap cleanup EXIT
+
+# Wait for any background process to exit
+wait -n
+
+# Check the exit code of the process that finished
+EXIT_CODE=$?
+if [ $EXIT_CODE -ne 0 ]; then
+    echo "A component failed with exit code $EXIT_CODE. Stopping all other components."
+    # The 'trap' will handle the cleanup automatically
+    exit $EXIT_CODE
+else
+    echo "A component finished successfully. Shutting down."
+fi
+
+echo "All Mlflow components have been stopped."
+
+
+nohup ./start_mlflow.sh > mlflow/mlflowserver.log 2>&1 &
